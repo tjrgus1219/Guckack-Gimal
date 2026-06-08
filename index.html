@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국악 장단 놀이</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a1008;
+  --bg2: #241810;
+  --bg3: #2e2010;
+  --surface: #3a2a18;
+  --surface2: #4a3520;
+  --accent: #e8a830;
+  --accent2: #c87820;
+  --accent3: #f0c060;
+  --red: #d04030;
+  --green: #50a860;
+  --blue: #4080c0;
+  --text: #f0e0c0;
+  --text2: #c0a070;
+  --text3: #806040;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(232,168,48,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(200,120,32,0.06) 0%, transparent 50%);
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  position: relative;
+}
+.header h1 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent3);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 30px rgba(232,168,48,0.4);
+}
+.header p { font-size: 0.85rem; color: var(--text3); margin-top: 4px; letter-spacing: 0.05em; }
+
+/* Nav */
+.nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 1rem;
+  flex-wrap: wrap;
+}
+.nav-btn {
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: 1.5px solid var(--surface2);
+  background: var(--bg2);
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.nav-btn.active, .nav-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* Sections */
+.section { display: none; padding: 0 1rem 2rem; max-width: 900px; margin: 0 auto; }
+.section.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.card h2 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.1rem;
+  color: var(--accent3);
+  margin-bottom: 1rem;
+}
+
+/* ===== SECTION 1: 장단 연습 ===== */
+.jangdan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.jd-btn {
+  padding: 14px 10px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--surface2);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.15s;
+  text-align: center;
+}
+.jd-btn:hover { border-color: var(--accent); color: var(--accent3); }
+.jd-btn.selected { background: var(--accent); color: var(--bg); border-color: var(--accent3); font-weight: 700; }
+
+.jd-info {
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 1rem;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
+}
+
+/* Beat display */
+.beat-display {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.beat-cell {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  border: 2px solid var(--surface2);
+  background: var(--bg3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  transition: all 0.1s;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+.beat-cell .label { font-size: 0.65rem; color: var(--text3); font-weight: 400; margin-top: 2px; }
+.beat-cell.strong { border-color: var(--red); }
+.beat-cell.medium { border-color: var(--accent2); }
+.beat-cell.weak { border-color: var(--surface2); }
+.beat-cell.active-beat {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent3);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(232,168,48,0.5);
+}
+.beat-cell.hit {
+  background: var(--red) !important;
+  border-color: #ff6050 !important;
+  transform: scale(1.15);
+}
+
+.control-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.btn-primary {
+  padding: 10px 24px;
+  border-radius: 50px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary:hover { background: var(--accent3); transform: scale(1.03); }
+.btn-secondary {
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: 1.5px solid var(--surface2);
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+.tempo-control { display: flex; align-items: center; gap: 10px; }
+.tempo-control label { font-size: 0.85rem; color: var(--text2); white-space: nowrap; }
+input[type=range] {
+  -webkit-appearance: none;
+  width: 120px;
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.score-display {
+  text-align: center;
+  padding: 12px;
+  font-size: 0.9rem;
+  color: var(--text2);
+}
+.score-display .score-val { font-size: 1.5rem; font-weight: 700; color: var(--accent3); }
+
+.drum-btn {
+  width: 100%;
+  height: 80px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--surface2);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.5rem;
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.08s;
+  letter-spacing: 0.1em;
+  margin-top: 0.75rem;
+}
+.drum-btn:active, .drum-btn.pressed {
+  background: var(--red);
+  border-color: #ff6050;
+  color: white;
+  transform: scale(0.97);
+  box-shadow: 0 0 25px rgba(208,64,48,0.6);
+}
+
+/* ===== SECTION 2: 노래 업로드 ===== */
+.upload-zone {
+  border: 2px dashed var(--surface2);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg3);
+}
+.upload-zone:hover { border-color: var(--accent); background: rgba(232,168,48,0.05); }
+.upload-zone .icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.upload-zone p { color: var(--text2); font-size: 0.9rem; }
+.upload-zone .hint { font-size: 0.78rem; color: var(--text3); margin-top: 6px; }
+#fileInput { display: none; }
+
+.audio-player {
+  display: none;
+  padding: 1rem;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  margin-top: 1rem;
+}
+.audio-player.visible { display: block; }
+.audio-player audio { width: 100%; margin-top: 0.5rem; }
+.audio-player .filename { font-size: 0.85rem; color: var(--accent); margin-bottom: 0.5rem; }
+
+.jangdan-select-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.jd-small-btn {
+  padding: 7px 16px;
+  border-radius: 50px;
+  border: 1px solid var(--surface2);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.jd-small-btn.selected { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+
+/* ===== SECTION 3: 나만의 장단 ===== */
+.compose-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  margin: 1rem 0;
+}
+.compose-cell {
+  height: 48px;
+  border-radius: 8px;
+  border: 1.5px solid var(--surface2);
+  background: var(--bg3);
+  cursor: pointer;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: var(--text3);
+}
+.compose-cell:hover { border-color: var(--accent2); }
+.compose-cell.on { background: var(--accent); border-color: var(--accent3); color: var(--bg); font-size: 1rem; }
+.compose-cell.active-play { background: var(--red); border-color: #ff6050; }
+
+.row-label {
+  font-size: 0.8rem;
+  color: var(--text2);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.saved-list { margin-top: 0.5rem; }
+.saved-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  border: 1px solid var(--surface);
+}
+.saved-item .name { font-size: 0.9rem; color: var(--text); }
+.saved-item .meta { font-size: 0.75rem; color: var(--text3); }
+.saved-item-actions { display: flex; gap: 6px; }
+.btn-icon {
+  padding: 5px 12px;
+  border-radius: 50px;
+  border: 1px solid var(--surface2);
+  background: transparent;
+  color: var(--text2);
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  transition: all 0.15s;
+}
+.btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+.btn-icon.del:hover { border-color: var(--red); color: var(--red); }
+
+input[type=text] {
+  background: var(--bg3);
+  border: 1.5px solid var(--surface2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+  width: 100%;
+  max-width: 280px;
+}
+input[type=text]:focus { border-color: var(--accent); }
+
+/* ===== SECTION 4: 퀴즈 ===== */
+.quiz-box { text-align: center; padding: 1rem 0; }
+.quiz-question {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.15rem;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+  padding: 1.25rem;
+  background: var(--bg3);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
+  text-align: left;
+}
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.quiz-opt {
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--surface2);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+  text-align: left;
+}
+.quiz-opt:hover { border-color: var(--accent); color: var(--accent3); }
+.quiz-opt.correct { background: rgba(80,168,96,0.3); border-color: var(--green); color: #90e8a0; }
+.quiz-opt.wrong { background: rgba(208,64,48,0.3); border-color: var(--red); color: #ff9080; }
+.quiz-result {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  display: none;
+}
+.quiz-result.show { display: block; }
+.quiz-result.ok { background: rgba(80,168,96,0.2); color: #90e8a0; }
+.quiz-result.ng { background: rgba(208,64,48,0.2); color: #ff9080; }
+.quiz-progress {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 1rem;
+}
+.q-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--surface2);
+  transition: all 0.2s;
+}
+.q-dot.done-ok { background: var(--green); }
+.q-dot.done-ng { background: var(--red); }
+.q-dot.current { background: var(--accent); transform: scale(1.3); }
+.quiz-score {
+  font-size: 1rem;
+  color: var(--text2);
+  margin-bottom: 1rem;
+}
+.quiz-score span { color: var(--accent3); font-weight: 700; font-size: 1.3rem; }
+
+/* Divider */
+.divider { height: 1px; background: var(--surface); margin: 1rem 0; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--accent);
+  color: var(--bg);
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: transform 0.3s;
+  z-index: 100;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.5rem; }
+  .compose-grid { grid-template-columns: repeat(8, 1fr); }
+  .quiz-options { grid-template-columns: 1fr; }
+  .beat-cell { width: 44px; height: 44px; font-size: 0.95rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🥁 국악 장단 놀이</h1>
+  <p>듣고 · 치고 · 만들고 · 맞추고</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('practice')">① 장단 연습</button>
+  <button class="nav-btn" onclick="showSection('upload')">② 노래에 맞춰 치기</button>
+  <button class="nav-btn" onclick="showSection('compose')">③ 나만의 장단</button>
+  <button class="nav-btn" onclick="showSection('quiz')">④ 국악 퀴즈</button>
+</nav>
+
+<!-- ======== SECTION 1: 장단 연습 ======== -->
+<section class="section active" id="practice">
+  <div class="card">
+    <h2>🎵 장단 선택</h2>
+    <div class="jangdan-grid" id="jdGrid"></div>
+    <div class="jd-info" id="jdInfo">장단을 선택하면 설명이 나타납니다.</div>
+  </div>
+  <div class="card">
+    <h2>🥁 장단 패턴</h2>
+    <div class="beat-display" id="beatDisplay"></div>
+    <div class="divider"></div>
+    <div class="control-row">
+      <button class="btn-primary" id="playBtn" onclick="togglePlay()">▶ 시작</button>
+      <button class="btn-secondary" onclick="resetPractice()">↺ 초기화</button>
+      <div class="tempo-control">
+        <label>빠르기</label>
+        <input type="range" min="40" max="160" value="80" id="tempoSlider" oninput="updateTempo(this.value)">
+        <span id="tempoVal" style="font-size:0.85rem;color:var(--text2);min-width:32px">80</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <button class="drum-btn" id="drumBtn" onmousedown="hitDrum()" ontouchstart="hitDrum()">장구 치기</button>
+    <div class="score-display">
+      정확도: <span class="score-val" id="scoreVal">-</span>
+      <span style="color:var(--text3);font-size:0.8rem;" id="hitInfo"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ======== SECTION 2: 업로드 ======== -->
+<section class="section" id="upload">
+  <div class="card">
+    <h2>🎼 국악 노래 불러오기</h2>
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">🎵</div>
+      <p>음악 파일을 클릭해서 불러오세요</p>
+      <p class="hint">mp3, wav, ogg, m4a 파일 지원</p>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*" onchange="loadAudio(this)">
+    <div class="audio-player" id="audioPlayer">
+      <div class="filename" id="audioFilename"></div>
+      <audio id="audioEl" controls></audio>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🥁 함께 칠 장단 선택</h2>
+    <div class="jangdan-select-row" id="jdSelectRow"></div>
+    <div class="jd-info" id="jdInfo2">장단을 선택하고 노래를 재생하면서 함께 쳐보세요!</div>
+    <div class="beat-display" id="beatDisplay2" style="margin: 1rem 0;"></div>
+    <div class="control-row">
+      <button class="btn-primary" id="playBtn2" onclick="togglePlay2()">▶ 장단 시작</button>
+      <div class="tempo-control">
+        <label>빠르기</label>
+        <input type="range" min="40" max="160" value="80" id="tempoSlider2" oninput="updateTempo2(this.value)">
+        <span id="tempoVal2" style="font-size:0.85rem;color:var(--text2);min-width:32px">80</span>
+      </div>
+    </div>
+    <button class="drum-btn" onmousedown="hitDrum2()" ontouchstart="hitDrum2()">장구 치기</button>
+  </div>
+</section>
+
+<!-- ======== SECTION 3: 나만의 장단 ======== -->
+<section class="section" id="compose">
+  <div class="card">
+    <h2>✏️ 장단 만들기</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem;">칸을 눌러서 치는 부분을 표시하세요. 덩(강)/쿵(약)/따(여린강) 구분!</p>
+
+    <div class="row-label"><span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block"></span>덩 (강하게)</div>
+    <div class="compose-grid" id="row-strong"></div>
+
+    <div class="row-label" style="margin-top:12px"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block"></span>쿵 (중간)</div>
+    <div class="compose-grid" id="row-medium"></div>
+
+    <div class="row-label" style="margin-top:12px"><span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block"></span>따 (약하게)</div>
+    <div class="compose-grid" id="row-weak"></div>
+
+    <div class="divider"></div>
+    <div class="control-row">
+      <button class="btn-primary" id="compPlayBtn" onclick="toggleComposePlay()">▶ 재생</button>
+      <button class="btn-secondary" onclick="clearCompose()">🗑 지우기</button>
+      <div class="tempo-control">
+        <label>빠르기</label>
+        <input type="range" min="40" max="160" value="80" id="tempoSlider3" oninput="updateTempo3(this.value)">
+        <span id="tempoVal3" style="font-size:0.85rem;color:var(--text2);min-width:32px">80</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>💾 저장하기</h2>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="saveName" placeholder="장단 이름을 입력하세요" maxlength="20">
+      <button class="btn-primary" onclick="saveCompose()">저장</button>
+    </div>
+    <div class="divider"></div>
+    <h2>📂 저장된 장단</h2>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+</section>
+
+<!-- ======== SECTION 4: 퀴즈 ======== -->
+<section class="section" id="quiz">
+  <div class="card">
+    <div class="quiz-score">점수: <span id="quizScoreDisp">0</span> / <span id="quizTotalDisp">0</span></div>
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div class="quiz-box">
+      <div class="quiz-question" id="quizQ">퀴즈 시작 버튼을 눌러보세요!</div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-result" id="quizResult"></div>
+      <button class="btn-primary" id="quizNextBtn" onclick="nextQuiz()">퀴즈 시작</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA ==========
+const JANGDAN = [
+  {
+    name: '자진모리',
+    beats: 12,
+    pattern: [
+      {type:'strong',label:'덩',pos:[0]},
+      {type:'medium',label:'쿵',pos:[3,6]},
+      {type:'weak',label:'따',pos:[2,5,8,11]},
+    ],
+    bpm: 120,
+    desc: '12박자 장단. 빠르고 경쾌한 느낌. 판소리·민요에 자주 사용. 대표 민요: 밀양아리랑',
+    beatDef: ['덩','','따','쿵','','따','쿵','','따','쿵','','따']
+  },
+  {
+    name: '굿거리',
+    beats: 12,
+    pattern: [],
+    bpm: 80,
+    desc: '12박자 장단. 자진모리보다 느리고 여유로움. 무속음악, 민요에 사용. 대표 민요: 강강술래',
+    beatDef: ['덩','','','쿵','','','덩','','','쿵','','']
+  },
+  {
+    name: '세마치',
+    beats: 9,
+    pattern: [],
+    bpm: 100,
+    desc: '9박자 장단. 경쾌하고 활발한 느낌. 민요와 무속음악에서 사용. 대표 민요: 강원도아리랑',
+    beatDef: ['덩','','쿵','덩','','쿵','덩','','쿵']
+  },
+  {
+    name: '휘모리',
+    beats: 4,
+    pattern: [],
+    bpm: 160,
+    desc: '4박자 장단. 매우 빠름. 판소리 마무리 부분에서 긴박한 장면에 사용.',
+    beatDef: ['덩','따','쿵','따']
+  },
+  {
+    name: '중모리',
+    beats: 12,
+    pattern: [],
+    bpm: 60,
+    desc: '12박자 장단. 느리고 장중한 느낌. 판소리의 서정적 장면에 사용.',
+    beatDef: ['덩','','','','쿵','','덩','','','','쿵','']
+  },
+  {
+    name: '엇모리',
+    beats: 10,
+    pattern: [],
+    bpm: 90,
+    desc: '10박자 장단. 독특한 리듬감. 주로 무속음악과 판소리에 사용.',
+    beatDef: ['덩','','쿵','','덩','쿵','','덩','','쿵']
+  },
+];
+
+const QUIZ_DATA = [
+  {q:'자진모리 장단은 몇 박자인가요?', opts:['4박자','6박자','9박자','12박자'], ans:3, exp:'자진모리는 12박자 장단으로 빠르고 경쾌한 느낌을 줍니다.'},
+  {q:'판소리에서 소리를 하는 사람을 무엇이라고 하나요?', opts:['고수','창자','명인','선생'], ans:1, exp:'판소리에서 소리를 하는 사람을 창자(唱者), 북을 치는 사람을 고수라고 합니다.'},
+  {q:'다음 중 현악기(줄로 소리내는 악기)는 무엇인가요?', opts:['장구','꽹과리','가야금','대금'], ans:2, exp:'가야금은 12줄 현악기입니다. 장구·꽹과리는 타악기, 대금은 관악기입니다.'},
+  {q:'굿거리 장단의 빠르기는 어떤가요?', opts:['매우 빠름','자진모리보다 느림','자진모리보다 빠름','매우 느림'], ans:1, exp:'굿거리는 자진모리보다 느리고 여유로운 12박자 장단입니다.'},
+  {q:'강강술래는 주로 어떤 명절에 하는 놀이인가요?', opts:['설날','단오','추석','정월대보름'], ans:2, exp:'강강술래는 추석(한가위)에 보름달 아래에서 여성들이 손을 잡고 도는 전통놀이입니다.'},
+  {q:'다음 중 타악기(두드려서 소리내는 악기)가 아닌 것은?', opts:['장구','소고','해금','꽹과리'], ans:2, exp:'해금은 활로 줄을 그어 소리내는 현악기입니다. 장구·소고·꽹과리는 타악기입니다.'},
+  {q:'판소리에서 "얼씨구", "좋다" 같은 추임새를 넣는 사람은?', opts:['창자','청중','고수','모두'], ans:3, exp:'추임새는 고수와 청중 모두가 넣을 수 있지만, 고수의 추임새가 특히 중요합니다.'},
+  {q:'휘모리 장단의 특징으로 맞는 것은?', opts:['느리고 장중하다','9박자이다','매우 빠르다','12박자이다'], ans:2, exp:'휘모리는 4박자로 매우 빠른 장단입니다. 판소리의 긴박한 장면에 사용됩니다.'},
+  {q:'국악에서 "정간보"란 무엇인가요?', opts:['북의 이름','악기 가게','우리나라 전통 악보','민요의 이름'], ans:2, exp:'정간보는 세종대왕 때 만들어진 우리나라 전통 악보 표기법입니다.'},
+  {q:'다음 중 관악기(입으로 불어서 소리내는 악기)는?', opts:['거문고','대금','가야금','해금'], ans:1, exp:'대금은 대나무로 만든 관악기입니다. 거문고·가야금·해금은 현악기입니다.'},
+];
+
+// ========== AUDIO CONTEXT ==========
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playDrum(type, vol=1) {
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const osc2 = ctx.createOscillator();
+  const gain2 = ctx.createGain();
+
+  if (type === 'strong') { // 덩
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+    gain.gain.setValueAtTime(vol * 0.8, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    osc2.frequency.setValueAtTime(200, now);
+    gain2.gain.setValueAtTime(vol * 0.3, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+  } else if (type === 'medium') { // 쿵
+    osc.frequency.setValueAtTime(90, now);
+    osc.frequency.exponentialRampToValueAtTime(50, now + 0.25);
+    gain.gain.setValueAtTime(vol * 0.6, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    osc2.frequency.setValueAtTime(150, now);
+    gain2.gain.setValueAtTime(vol * 0.2, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+  } else { // 따
+    osc.frequency.setValueAtTime(600, now);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+    gain.gain.setValueAtTime(vol * 0.5, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc2.frequency.setValueAtTime(400, now);
+    gain2.gain.setValueAtTime(vol * 0.2, now);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+  }
+
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc2.connect(gain2); gain2.connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.5);
+  osc2.start(now); osc2.stop(now + 0.3);
+}
+
+function hitSound() { playDrum('strong', 1.2); }
+
+// ========== SECTION 1: 장단 연습 ==========
+let selectedJD = 0;
+let isPlaying = false;
+let beatTimer = null;
+let currentBeat = 0;
+let tempo = 80;
+let hitCount = 0, totalBeats = 0;
+let lastHitBeat = -1;
+
+function initJDGrid() {
+  const g = document.getElementById('jdGrid');
+  g.innerHTML = JANGDAN.map((j,i) =>
+    `<button class="jd-btn${i===0?' selected':''}" onclick="selectJD(${i})">${j.name}<br><span style="font-size:0.72rem;opacity:0.7">${j.beats}박</span></button>`
+  ).join('');
+  selectJD(0);
+}
+
+function selectJD(i) {
+  selectedJD = i;
+  document.querySelectorAll('#jdGrid .jd-btn').forEach((b,idx) => b.classList.toggle('selected', idx===i));
+  document.getElementById('jdInfo').textContent = JANGDAN[i].desc;
+  renderBeatDisplay(i);
+  if (isPlaying) { clearInterval(beatTimer); isPlaying = false; document.getElementById('playBtn').textContent = '▶ 시작'; }
+  currentBeat = 0; hitCount = 0; totalBeats = 0;
+  document.getElementById('scoreVal').textContent = '-';
+  document.getElementById('hitInfo').textContent = '';
+}
+
+function renderBeatDisplay(i) {
+  const jd = JANGDAN[i];
+  const d = document.getElementById('beatDisplay');
+  d.innerHTML = jd.beatDef.map((b, idx) => {
+    const cls = b==='덩'?'strong':b==='쿵'?'medium':b==='따'?'weak':'';
+    return `<div class="beat-cell ${cls}" id="bc${idx}">
+      <span>${b||'·'}</span>
+      <span class="label">${idx+1}</span>
+    </div>`;
+  }).join('');
+}
+
+function togglePlay() {
+  const jd = JANGDAN[selectedJD];
+  const btn = document.getElementById('playBtn');
+  if (isPlaying) {
+    clearInterval(beatTimer);
+    isPlaying = false;
+    btn.textContent = '▶ 시작';
+    document.querySelectorAll('.beat-cell').forEach(c => c.classList.remove('active-beat'));
+  } else {
+    isPlaying = true;
+    btn.textContent = '⏹ 정지';
+    currentBeat = 0;
+    runBeat();
+  }
+}
+
+function runBeat() {
+  const jd = JANGDAN[selectedJD];
+  const interval = (60 / tempo) * 1000 / 3;
+  beatTimer = setInterval(() => {
+    document.querySelectorAll('.beat-cell').forEach((c,i) => c.classList.toggle('active-beat', i===currentBeat));
+    const label = jd.beatDef[currentBeat];
+    if (label === '덩') playDrum('strong', 0.6);
+    else if (label === '쿵') playDrum('medium', 0.5);
+    else if (label === '따') playDrum('weak', 0.4);
+    totalBeats++;
+    currentBeat = (currentBeat + 1) % jd.beats;
+  }, interval);
+}
+
+function updateTempo(v) {
+  tempo = parseInt(v);
+  document.getElementById('tempoVal').textContent = v;
+  if (isPlaying) { clearInterval(beatTimer); runBeat(); }
+}
+
+function resetPractice() {
+  if (isPlaying) togglePlay();
+  currentBeat = 0; hitCount = 0; totalBeats = 0;
+  document.getElementById('scoreVal').textContent = '-';
+  document.getElementById('hitInfo').textContent = '';
+}
+
+function hitDrum() {
+  const btn = document.getElementById('drumBtn');
+  btn.classList.add('pressed');
+  setTimeout(() => btn.classList.remove('pressed'), 120);
+  hitSound();
+
+  if (isPlaying) {
+    const jd = JANGDAN[selectedJD];
+    const label = jd.beatDef[currentBeat === 0 ? jd.beats-1 : currentBeat-1];
+    if (label && label !== '·' && lastHitBeat !== currentBeat) {
+      hitCount++;
+      lastHitBeat = currentBeat;
+    }
+    const acc = totalBeats > 0 ? Math.round((hitCount / Math.max(totalBeats,1)) * 100) : 0;
+    document.getElementById('scoreVal').textContent = Math.min(acc,100) + '%';
+    document.getElementById('hitInfo').textContent = ` (${hitCount}번 맞음)`;
+  }
+
+  const cell = document.getElementById('bc' + (currentBeat===0?JANGDAN[selectedJD].beats-1:currentBeat-1));
+  if (cell) { cell.classList.add('hit'); setTimeout(() => cell.classList.remove('hit'), 200); }
+}
+
+// ========== SECTION 2: 업로드 ==========
+let isPlaying2 = false;
+let beatTimer2 = null;
+let currentBeat2 = 0;
+let tempo2 = 80;
+let selectedJD2 = 0;
+
+function initJDSelect() {
+  const r = document.getElementById('jdSelectRow');
+  r.innerHTML = JANGDAN.map((j,i) =>
+    `<button class="jd-small-btn${i===0?' selected':''}" onclick="selectJD2(${i})">${j.name}</button>`
+  ).join('');
+  selectJD2(0);
+}
+
+function selectJD2(i) {
+  selectedJD2 = i;
+  document.querySelectorAll('#jdSelectRow .jd-small-btn').forEach((b,idx) => b.classList.toggle('selected', idx===i));
+  document.getElementById('jdInfo2').textContent = JANGDAN[i].desc;
+  renderBeatDisplay2(i);
+  if (isPlaying2) { clearInterval(beatTimer2); isPlaying2 = false; document.getElementById('playBtn2').textContent = '▶ 장단 시작'; }
+}
+
+function renderBeatDisplay2(i) {
+  const jd = JANGDAN[i];
+  const d = document.getElementById('beatDisplay2');
+  d.innerHTML = jd.beatDef.map((b, idx) => {
+    const cls = b==='덩'?'strong':b==='쿵'?'medium':b==='따'?'weak':'';
+    return `<div class="beat-cell ${cls}" id="bc2_${idx}"><span>${b||'·'}</span><span class="label">${idx+1}</span></div>`;
+  }).join('');
+}
+
+function loadAudio(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  document.getElementById('audioEl').src = url;
+  document.getElementById('audioFilename').textContent = '🎵 ' + file.name;
+  document.getElementById('audioPlayer').classList.add('visible');
+  showToast('음악 파일을 불러왔습니다!');
+}
+
+function togglePlay2() {
+  const btn = document.getElementById('playBtn2');
+  if (isPlaying2) {
+    clearInterval(beatTimer2); isPlaying2 = false; btn.textContent = '▶ 장단 시작';
+    document.querySelectorAll('[id^="bc2_"]').forEach(c => c.classList.remove('active-beat'));
+  } else {
+    isPlaying2 = true; btn.textContent = '⏹ 정지'; currentBeat2 = 0;
+    runBeat2();
+  }
+}
+
+function runBeat2() {
+  const jd = JANGDAN[selectedJD2];
+  const interval = (60 / tempo2) * 1000 / 3;
+  beatTimer2 = setInterval(() => {
+    document.querySelectorAll('[id^="bc2_"]').forEach((c,i) => c.classList.toggle('active-beat', i===currentBeat2));
+    const label = jd.beatDef[currentBeat2];
+    if (label === '덩') playDrum('strong', 0.5);
+    else if (label === '쿵') playDrum('medium', 0.4);
+    else if (label === '따') playDrum('weak', 0.3);
+    currentBeat2 = (currentBeat2 + 1) % jd.beats;
+  }, interval);
+}
+
+function updateTempo2(v) {
+  tempo2 = parseInt(v); document.getElementById('tempoVal2').textContent = v;
+  if (isPlaying2) { clearInterval(beatTimer2); runBeat2(); }
+}
+
+function hitDrum2() { hitSound(); }
+
+// ========== SECTION 3: 나만의 장단 ==========
+const COLS = 12;
+let composeData = { strong: new Array(COLS).fill(false), medium: new Array(COLS).fill(false), weak: new Array(COLS).fill(false) };
+let isComposePlaying = false;
+let composeTimer = null;
+let composeBeat = 0;
+let tempo3 = 80;
+let savedPatterns = JSON.parse(localStorage.getItem('gugak_saved') || '[]');
+
+function initCompose() {
+  ['strong','medium','weak'].forEach(type => {
+    const g = document.getElementById('row-' + type);
+    g.innerHTML = Array.from({length:COLS}, (_,i) =>
+      `<div class="compose-cell" id="cc_${type}_${i}" onclick="toggleCell('${type}',${i})">${i+1}</div>`
+    ).join('');
+  });
+  renderSavedList();
+}
+
+function toggleCell(type, i) {
+  composeData[type][i] = !composeData[type][i];
+  const cell = document.getElementById(`cc_${type}_${i}`);
+  if (composeData[type][i]) {
+    cell.classList.add('on');
+    cell.textContent = type==='strong'?'덩':type==='medium'?'쿵':'따';
+  } else {
+    cell.classList.remove('on');
+    cell.textContent = i+1;
+  }
+}
+
+function toggleComposePlay() {
+  const btn = document.getElementById('compPlayBtn');
+  if (isComposePlaying) {
+    clearInterval(composeTimer); isComposePlaying = false; btn.textContent = '▶ 재생';
+    document.querySelectorAll('[id^="cc_"]').forEach(c => c.classList.remove('active-play'));
+  } else {
+    isComposePlaying = true; btn.textContent = '⏹ 정지'; composeBeat = 0;
+    runComposeBeat();
+  }
+}
+
+function runComposeBeat() {
+  const interval = (60 / tempo3) * 1000 / 3;
+  composeTimer = setInterval(() => {
+    ['strong','medium','weak'].forEach(type => {
+      for (let i=0; i<COLS; i++) {
+        const cell = document.getElementById(`cc_${type}_${i}`);
+        if (cell) cell.classList.toggle('active-play', i===composeBeat);
+      }
+    });
+    if (composeData.strong[composeBeat]) playDrum('strong');
+    else if (composeData.medium[composeBeat]) playDrum('medium');
+    else if (composeData.weak[composeBeat]) playDrum('weak');
+    composeBeat = (composeBeat + 1) % COLS;
+  }, interval);
+}
+
+function updateTempo3(v) {
+  tempo3 = parseInt(v); document.getElementById('tempoVal3').textContent = v;
+  if (isComposePlaying) { clearInterval(composeTimer); runComposeBeat(); }
+}
+
+function clearCompose() {
+  if (isComposePlaying) toggleComposePlay();
+  composeData = { strong: new Array(COLS).fill(false), medium: new Array(COLS).fill(false), weak: new Array(COLS).fill(false) };
+  ['strong','medium','weak'].forEach(type => {
+    for (let i=0; i<COLS; i++) {
+      const cell = document.getElementById(`cc_${type}_${i}`);
+      if (cell) { cell.classList.remove('on','active-play'); cell.textContent = i+1; }
+    }
+  });
+}
+
+function saveCompose() {
+  const name = document.getElementById('saveName').value.trim();
+  if (!name) { showToast('장단 이름을 입력해주세요!'); return; }
+  const hasNote = Object.values(composeData).some(arr => arr.some(v=>v));
+  if (!hasNote) { showToast('먼저 장단을 만들어보세요!'); return; }
+  const item = { name, data: JSON.parse(JSON.stringify(composeData)), date: new Date().toLocaleDateString('ko-KR') };
+  savedPatterns.unshift(item);
+  localStorage.setItem('gugak_saved', JSON.stringify(savedPatterns));
+  renderSavedList();
+  document.getElementById('saveName').value = '';
+  showToast(`"${name}" 장단을 저장했습니다!`);
+}
+
+function renderSavedList() {
+  const l = document.getElementById('savedList');
+  if (!savedPatterns.length) { l.innerHTML = '<p style="color:var(--text3);font-size:0.85rem;">저장된 장단이 없습니다.</p>'; return; }
+  l.innerHTML = savedPatterns.map((p,i) => `
+    <div class="saved-item">
+      <div><div class="name">${p.name}</div><div class="meta">${p.date}</div></div>
+      <div class="saved-item-actions">
+        <button class="btn-icon" onclick="loadPattern(${i})">불러오기</button>
+        <button class="btn-icon del" onclick="deletePattern(${i})">삭제</button>
+      </div>
+    </div>`).join('');
+}
+
+function loadPattern(i) {
+  clearCompose();
+  composeData = JSON.parse(JSON.stringify(savedPatterns[i].data));
+  ['strong','medium','weak'].forEach(type => {
+    for (let j=0; j<COLS; j++) {
+      if (composeData[type][j]) {
+        const cell = document.getElementById(`cc_${type}_${j}`);
+        if (cell) { cell.classList.add('on'); cell.textContent = type==='strong'?'덩':type==='medium'?'쿵':'따'; }
+      }
+    }
+  });
+  showToast(`"${savedPatterns[i].name}" 장단을 불러왔습니다!`);
+}
+
+function deletePattern(i) {
+  const name = savedPatterns[i].name;
+  savedPatterns.splice(i,1);
+  localStorage.setItem('gugak_saved', JSON.stringify(savedPatterns));
+  renderSavedList();
+  showToast(`"${name}" 장단을 삭제했습니다.`);
+}
+
+// ========== SECTION 4: 퀴즈 ==========
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizOrder = [];
+
+function initQuiz() {
+  quizOrder = [...Array(QUIZ_DATA.length).keys()].sort(() => Math.random()-0.5);
+  quizIdx = 0; quizScore = 0;
+  document.getElementById('quizScoreDisp').textContent = '0';
+  document.getElementById('quizTotalDisp').textContent = '0';
+  renderQuizProgress(-1);
+}
+
+function renderQuizProgress(current) {
+  const p = document.getElementById('quizProgress');
+  p.innerHTML = quizOrder.map((_,i) => {
+    let cls = 'q-dot';
+    if (i < quizIdx) cls += (quizAnsweredMap && quizAnsweredMap[i]) ? ' done-ok' : ' done-ng';
+    else if (i === quizIdx) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+let quizAnsweredMap = {};
+
+function nextQuiz() {
+  if (quizIdx >= quizOrder.length) { initQuiz(); return; }
+  quizAnswered = false;
+  const q = QUIZ_DATA[quizOrder[quizIdx]];
+  document.getElementById('quizQ').textContent = `Q${quizIdx+1}. ${q.q}`;
+  document.getElementById('quizOpts').innerHTML = q.opts.map((o,i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}. ${o}</button>`
+  ).join('');
+  document.getElementById('quizResult').className = 'quiz-result';
+  document.getElementById('quizNextBtn').textContent = quizIdx < quizOrder.length-1 ? '다음 문제 →' : '처음부터 다시';
+  renderQuizProgress(quizIdx);
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = QUIZ_DATA[quizOrder[quizIdx]];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i) => {
+    if (i === q.ans) o.classList.add('correct');
+    else if (i === chosen) o.classList.add('wrong');
+    o.style.pointerEvents = 'none';
+  });
+  const ok = chosen === q.ans;
+  if (ok) quizScore++;
+  quizAnsweredMap[quizIdx] = ok;
+  const res = document.getElementById('quizResult');
+  res.className = 'quiz-result show ' + (ok?'ok':'ng');
+  res.textContent = (ok ? '✅ 정답! ' : '❌ 오답! ') + q.exp;
+  document.getElementById('quizScoreDisp').textContent = quizScore;
+  document.getElementById('quizTotalDisp').textContent = quizIdx + 1;
+  quizIdx++;
+  renderQuizProgress(quizIdx);
+}
+
+// ========== NAV & UTILS ==========
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['practice','upload','compose','quiz'][i] === id);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Init
+initJDGrid();
+initJDSelect();
+initCompose();
+initQuiz();
+</script>
+</body>
+</html>
